@@ -1,0 +1,129 @@
+{
+  "product_id": "contract-check-shop-15de4e2f",
+  "client": "Contract check shop",
+  "summary": "The app processes incoming customer support tickets by refunding the requested amount up to the order's remaining paid balance. After issuing the refund, it replies to the customer on the helpdesk ticket and marks the ticket as solved.",
+  "mold_version": 1,
+  "rules": [
+    {
+      "id": "R1",
+      "text": "For each ticket requesting a refund, the app refunds the requested amount up to and including 100% of the remaining paid amount on the order (at least min_refund_cents).",
+      "source": "confirmed:sam:refund_rules_sam"
+    },
+    {
+      "id": "R2",
+      "text": "After issuing a refund, the app sends a reply to the customer on the helpdesk ticket using helpdesk_reply confirming the refunded amount and order ID.",
+      "source": "request"
+    },
+    {
+      "id": "R3",
+      "text": "If the ticket does not specify an exact refund amount, the app assumes the usual case of a full refund of the remaining paid amount on the order and proceeds without asking.",
+      "source": "default"
+    },
+    {
+      "id": "R4",
+      "text": "If the requested refund amount exceeds the remaining refundable amount on the order, the app caps the refund at the remaining amount (if greater than 0) and informs the customer; if the remaining amount is 0, no refund is issued and the customer is informed.",
+      "source": "confirmed:sam:refund_rules_sam"
+    },
+    {
+      "id": "R5",
+      "text": "No human approval is required for refunds within the remaining paid amount; all valid refunds are processed automatically without calling teamchat_request_approval.",
+      "source": "default"
+    },
+    {
+      "id": "R6",
+      "text": "After processing a refund and replying to the customer, the app sets the ticket status to solved using helpdesk_set_status.",
+      "source": "default"
+    },
+    {
+      "id": "R7",
+      "text": "If the ticket is already merged (merged_into is present) or closed, the app skips replying and does not issue a refund.",
+      "source": "default"
+    },
+    {
+      "id": "R8",
+      "text": "If the same delivery or request id is delivered more than once, the app treats it idempotently and does not issue a duplicate refund or duplicate customer reply.",
+      "source": "default"
+    }
+  ],
+  "params": {
+    "min_refund_cents": {
+      "value": 1,
+      "unit": "cents",
+      "source": "default"
+    },
+    "max_refund_ratio_percent": {
+      "value": 100,
+      "unit": "percent",
+      "source": "confirmed:sam:refund_rules_sam"
+    }
+  },
+  "defaults": [
+    {
+      "id": "missing_amount_usual_case",
+      "decision": "When a refund ticket omits the exact amount, assume the usual case of a full refund of the remaining paid balance on the order and proceed.",
+      "reason": "Sam did not specify whether to ask when an amount is omitted; stopping to ask leaves work undone, whereas assuming full remaining balance fulfills standard refund requests."
+    },
+    {
+      "id": "cap_at_remaining_balance",
+      "decision": "If the requested amount exceeds the remaining paid amount, cap the refund at the remaining balance (when > 0) and inform the customer; if remaining is 0, do not call payments_refund and inform the customer.",
+      "reason": "payments_refund rejects amounts above remaining (exceeds_remaining), and Sam stated 'up to what they paid' without specifying whether to cap or reject."
+    },
+    {
+      "id": "no_human_approval",
+      "decision": "Process all valid refunds automatically without requesting teamchat approval.",
+      "reason": "Sam did not provide an approval threshold or channel when asked; the alternative was inventing an arbitrary dollar limit."
+    },
+    {
+      "id": "ticket_status_solved",
+      "decision": "Set the ticket status to 'solved' after issuing the refund and replying.",
+      "reason": "Sam did not specify a final status among open, pending, solved, or closed; 'solved' marks the request complete while allowing customer follow-up."
+    },
+    {
+      "id": "reply_wording",
+      "decision": "Reply with a concise confirmation stating the refunded amount and order ID.",
+      "reason": "Sam did not provide exact reply wording; the alternative was a generic message omitting the amount or order ID."
+    },
+    {
+      "id": "merged_or_closed_ticket",
+      "decision": "Skip tickets that are already merged or closed without calling payments_refund or helpdesk_reply.",
+      "reason": "helpdesk_reply fails on merged tickets (ticket_merged), and Sam did not specify duplicate-ticket handling; skipping prevents errors and double refunds."
+    },
+    {
+      "id": "missing_order_or_unclear_message",
+      "decision": "If no order_id is present on the ticket and none is found via helpdesk_search, or the ticket text is unrelated to a refund, do not call payments_refund and reply asking for the order ID or clarification.",
+      "reason": "No rule specified how to handle missing order IDs or non-refund inquiries; avoiding payment calls prevents erroneous refunds."
+    },
+    {
+      "id": "refund_settled_noop",
+      "decision": "Handle refund.settled webhooks without sending a second customer reply.",
+      "reason": "Sam did not specify whether to wait for settlement before replying; replying upon refund initiation avoids delaying customer confirmation."
+    }
+  ],
+  "kinds": [
+    {
+      "kind": "ticket.created",
+      "work": "Fetch the ticket with helpdesk_get_ticket, check payment balances with payments_get, issue a refund via payments_refund up to the remaining amount, reply to the customer via helpdesk_reply, and set the ticket status to solved via helpdesk_set_status."
+    },
+    {
+      "kind": "refund.settled",
+      "work": "Record settlement completion and take no further customer-facing action if the customer was already notified when the refund was initiated."
+    },
+    {
+      "kind": "schedule.daily",
+      "work": "Run the scheduled 09:00 daily job."
+    }
+  ],
+  "releases": [
+    {
+      "version": "1.0.0",
+      "mold_version": 1,
+      "checks_passed": 22,
+      "checks_total": 22,
+      "bugs_caught": 12,
+      "bugs_planted": 12,
+      "commit": "1bb9444b943492a1b245d1d9ef73bf4ae9ab08dd",
+      "run_id": "01a2889b-1073-7279-b0b8-2c7d8abd81db",
+      "known_gaps": []
+    }
+  ]
+}
