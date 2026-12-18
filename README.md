@@ -2,7 +2,7 @@
 
 The app processes incoming customer support tickets by refunding the requested amount up to the order's remaining paid balance. After issuing the refund, it replies to the customer on the helpdesk ticket and marks the ticket as solved.
 
-Version 1.0.0, built from `mold/mold.json` (mold version 1) by the Verified Delivery Harness. Nobody edits this repository by hand: the code is regenerated from the mold.
+Version 1.1.0, built from `mold/mold.json` (mold version 2) by the Verified Delivery Harness. Nobody edits this repository by hand: the code is regenerated from the mold.
 
 ## Rules
 
@@ -14,6 +14,7 @@ Version 1.0.0, built from `mold/mold.json` (mold version 1) by the Verified Deli
 - **R6** After processing a refund and replying to the customer, the app sets the ticket status to solved using helpdesk_set_status. _(source: default)_
 - **R7** If the ticket is already merged (merged_into is present) or closed, the app skips replying and does not issue a refund. _(source: default)_
 - **R8** If the same delivery or request id is delivered more than once, the app treats it idempotently and does not issue a duplicate refund or duplicate customer reply. _(source: default)_
+- **R9** After issuing a refund, the app also posts a notification of the refund in the #approvals channel. _(source: change:check-change-1)_
 
 ## Decisions taken where nobody answered
 
@@ -25,10 +26,6 @@ Version 1.0.0, built from `mold/mold.json` (mold version 1) by the Verified Deli
 - **merged_or_closed_ticket** Skip tickets that are already merged or closed without calling payments_refund or helpdesk_reply. Reason: helpdesk_reply fails on merged tickets (ticket_merged), and Sam did not specify duplicate-ticket handling; skipping prevents errors and double refunds.
 - **missing_order_or_unclear_message** If no order_id is present on the ticket and none is found via helpdesk_search, or the ticket text is unrelated to a refund, do not call payments_refund and reply asking for the order ID or clarification. Reason: No rule specified how to handle missing order IDs or non-refund inquiries; avoiding payment calls prevents erroneous refunds.
 - **refund_settled_noop** Handle refund.settled webhooks without sending a second customer reply. Reason: Sam did not specify whether to wait for settlement before replying; replying upon refund initiation avoids delaying customer confirmation.
-
-## Gate
-
-22 of 22 checks passed. The checks are kept outside this repository.
 
 ## Layout
 

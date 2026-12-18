@@ -152,7 +152,7 @@ async def handle(ctx, kind, payload):
 
     requested = facts.get("requested_amount_cents")
     capped = False
-    used_rules = ["R1", "R2", "R5", "R6"]
+    used_rules = ["R1", "R2", "R5", "R6", "R9"]
 
     if requested is None:
         amount = max_allowed
@@ -181,6 +181,13 @@ async def handle(ctx, kind, payload):
         order_id=order_id,
         amount=amount,
         reason=f"Refund for ticket {ticket_id} (R1)",
+    )
+
+    await ctx.act(
+        "notify:approvals",
+        "teamchat_post",
+        channel="#approvals",
+        text=f"Refund of {usd(amount)} issued for order {order_id} (ticket {ticket_id}). (Rule R9.)",
     )
 
     if capped:

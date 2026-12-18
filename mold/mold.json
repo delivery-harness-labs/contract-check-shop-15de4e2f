@@ -1,9 +1,9 @@
 {
   "product_id": "contract-check-shop-15de4e2f",
-  "version": 1,
+  "version": 2,
   "client": "Contract check shop",
   "request": "Build an app that refunds what each ticket asks for and tells the customer.",
-  "order_id": "check-order-1",
+  "order_id": "check-change-1",
   "summary": "The app processes incoming customer support tickets by refunding the requested amount up to the order's remaining paid balance. After issuing the refund, it replies to the customer on the helpdesk ticket and marks the ticket as solved.",
   "timezone": null,
   "kinds": [
@@ -70,6 +70,11 @@
       "id": "R8",
       "text": "If the same delivery or request id is delivered more than once, the app treats it idempotently and does not issue a duplicate refund or duplicate customer reply.",
       "source": "default"
+    },
+    {
+      "id": "R9",
+      "text": "After issuing a refund, the app also posts a notification of the refund in the #approvals channel.",
+      "source": "change:check-change-1"
     }
   ],
   "params": {
@@ -157,7 +162,13 @@
   "reply_style": "Concise, polite confirmation stating the refunded amount and order ID, or clearly explaining why no refund could be issued.",
   "success": "Contract check passes all harness tool and delivery checks, and valid refund tickets are refunded up to the paid amount with a customer reply.",
   "examples": [],
-  "changes": [],
+  "changes": [
+    {
+      "what": "R9",
+      "was": "",
+      "now": "After issuing a refund, the app also posts a notification of the refund in the #approvals channel."
+    }
+  ],
   "conversation": "conversations/contract-check-shop-15de4e2f.jsonl",
   "tools": [
     {
@@ -260,5 +271,6 @@
       "mutating": true
     }
   ],
-  "notes": []
+  "notes": [],
+  "change_request": "From now on, post every refund in #approvals too."
 }
