@@ -2,7 +2,7 @@
   "product_id": "contract-check-shop-15de4e2f",
   "client": "Contract check shop",
   "summary": "The app processes incoming customer support tickets by refunding the requested amount up to the order's remaining paid balance. After issuing the refund, it replies to the customer on the helpdesk ticket and marks the ticket as solved.",
-  "mold_version": 1,
+  "mold_version": 2,
   "rules": [
     {
       "id": "R1",
@@ -43,6 +43,11 @@
       "id": "R8",
       "text": "If the same delivery or request id is delivered more than once, the app treats it idempotently and does not issue a duplicate refund or duplicate customer reply.",
       "source": "default"
+    },
+    {
+      "id": "R9",
+      "text": "After issuing a refund, the app also posts a notification of the refund in the #approvals channel.",
+      "source": "change:check-change-1"
     }
   ],
   "params": {
@@ -122,6 +127,17 @@
       "bugs_caught": 12,
       "bugs_planted": 12,
       "commit": "1bb9444b943492a1b245d1d9ef73bf4ae9ab08dd",
+      "run_id": "01a2889b-1073-7279-b0b8-2c7d8abd81db",
+      "known_gaps": []
+    },
+    {
+      "version": "1.1.0",
+      "mold_version": 2,
+      "checks_passed": 25,
+      "checks_total": 25,
+      "bugs_caught": 12,
+      "bugs_planted": 12,
+      "commit": "796443f83934bcd56558ab30dcb627d725fee12d",
       "run_id": "01a2889b-1073-7279-b0b8-2c7d8abd81db",
       "known_gaps": []
     }

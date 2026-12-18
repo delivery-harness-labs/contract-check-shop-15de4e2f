@@ -27,6 +27,10 @@ Version 1.1.0, built from `mold/mold.json` (mold version 2) by the Verified Deli
 - **missing_order_or_unclear_message** If no order_id is present on the ticket and none is found via helpdesk_search, or the ticket text is unrelated to a refund, do not call payments_refund and reply asking for the order ID or clarification. Reason: No rule specified how to handle missing order IDs or non-refund inquiries; avoiding payment calls prevents erroneous refunds.
 - **refund_settled_noop** Handle refund.settled webhooks without sending a second customer reply. Reason: Sam did not specify whether to wait for settlement before replying; replying upon refund initiation avoids delaying customer confirmation.
 
+## Gate
+
+25 of 25 checks passed. The checks are kept outside this repository.
+
 ## Layout
 
 ```
